@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ============================================
+    METADATOS Y CONFIGURACIÓN BÁSICA
+    ============================================ -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberPet Ultra</title>
+    <link rel="shortcut icon" type="image/x-icon" href="img/cyberpet.png" />
+
+    <!-- ============================================
+    BIBLIOTECAS EXTERNAS
+    ============================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <!-- ============================================
+    ESTILOS PRINCIPALES
+    ============================================ -->
+    <link href="styles.css" rel="stylesheet" />
+</head>
+
+<body>
+    
+
+    <!-- ============================================
+    BOTONES SUPERIORES (BÚSQUEDA Y PERSONALIZACIÓN)
+    ============================================ -->
+    <div class="top-buttons">
+        <button id="searchBtn" title="Buscador CyberPet">🔍</button>
+        <button id="customBtn" title="Personalizar">🎨</button>
+    </div>
+
+    <!-- ============================================
+    BOTÓN DE ESTADÍSTICAS (MÓVIL)
+    ============================================ -->
+    <div class="stats-tab" id="statsTab">📊</div>
+
+    <!-- ============================================
+    PANEL DE ESTADÍSTICAS
+    ============================================ -->
+    <div class="stats-panel" id="statsPanel">
+        <!-- RELOJ -->
+        <div class="cyber-clock-kids">
+            <div class="time-display" id="current-time">
+                --:-- -- <span class="time-emoji">🌞</span>
+            </div>
+            <div class="date-display" id="current-date">Cargando...</div>
+        </div>
+
+        <!-- ENERGÍA -->
+        <div class="stat">
+            <span class="stat-emoji">⚡</span>
+            <span class="stat-label">Energía:</span>
+            <span id="energy-level">100%</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="energy-bar"></div>
+            </div>
+        </div>
+
+        <!-- ÁNIMO -->
+        <div class="stat">
+            <span class="stat-emoji">😊</span>
+            <span class="stat-label">Ánimo:</span>
+            <span id="mood-status">Feliz</span>
+        </div>
+
+        <!-- COMIDA -->
+        <div class="stat">
+            <span class="stat-emoji">🍎</span>
+            <span class="stat-label">Comida:</span>
+            <span id="food-count">0</span>
+        </div>
+
+        <!-- ALEXA STATUS (inyectado por JS) -->
+        <div id="alexaStatusContainer"></div>
+
+        <!-- RADIO -->
+        <div class="cyber-radio">
+            <span id="station-name">🔴 Radio CyberPet</span>
+            <div class="radio-display">
+                <div class="radio-controls">
+                    <button id="prev-btn" class="cyber-btn">⏮</button>
+                    <button id="play-btn" class="cyber-btn">▶</button>
+                    <button id="next-btn" class="cyber-btn">⏭</button>
+                </div>
+                <div class="volume-control">
+                    <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" />
+                    <span class="volume-label">🔊 Volumen</span>
+                </div>
+            </div>
+            <select id="station-select" class="cyber-select">
+                <option value="https://stream.zeno.fm/1m42oahahycvv">Estación Hacker</option>
+                <option value="https://stream.zeno.fm/4e68b4cw24zuv">Estación Retro</option>
+            </select>
+        </div>
+
+        <audio id="radio-player" hidden></audio>
+    </div>
+
+    <!-- ============================================
+    PANTALLA DEL ROBOT (BMO)
+    ============================================ -->
+    <div class="bmo-screen">
+        <div class="crt-effect"></div>
+        <div class="face">
+            <div class="eyebrows-container">
+                <div class="eyebrow" id="leftEyebrow"></div>
+                <div class="eyebrow" id="rightEyebrow"></div>
+            </div>
+            
+            <div class="eyes-container">
+                <div class="eye" id="leftEye">
+                    <div class="pupil" id="leftPupil"></div>
+                </div>
+                <div class="eye" id="rightEye">
+                    <div class="pupil" id="rightPupil"></div>
+                </div>
+            </div>
+            <div class="mouth" id="mouth"></div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    CONTROLES PRINCIPALES
+    ============================================ -->
+    <div class="controls">
+        <!-- Expresiones -->
+        <button class="expression-btn" onclick="changeExpression('happy')">
+            <img src="img/feliz.png" alt="Feliz" />
+        </button>
+        <button class="expression-btn" onclick="changeExpression('angry')">
+            <img src="img/enojado.png" alt="Enojado" />
+        </button>
+        <button class="expression-btn" onclick="changeExpression('sleep')">
+            <img src="img/dormir.png" alt="Dormir" />
+        </button>
+        <button class="expression-btn" onclick="changeExpression('surprised')">
+            <img src="img/sorprendido.png" alt="Sorprendido" />
+        </button>
+
+        <!-- Acciones -->
+        <button onclick="showFoodWindow()">
+            <img src="img/alimentar.png" alt="Alimentar" />
+        </button>
+        <button onclick="takeSelfie()">
+            <img src="img/selfie.png" alt="Selfie" />
+        </button>
+        <button onclick="showGamesWindow()">
+            <img src="img/jugar.png" alt="Jugar" />
+        </button>
+        <button onclick="showCalculatorWindow()" title="Calculadora">
+            <img src="img/calculadora.png" alt="🧮" />
+        </button>
+        <button onclick="showNotesWindow()" title="Blog de Notas">
+            <img src="img/notas.png" alt="📝" />
+        </button>
+        <button onclick="showTranslatorWindow()" title="Traductor">
+            <img src="img/traductor.png" alt="🌍" />
+        </button>
+        <button onclick="showCalendarWindow()" title="Calendario">
+            <img src="img/calendario.png" alt="📅" />
+        </button>
+        <button onclick="showTVWindow()" title="TV Antigua">
+            <img src="img/tv.png" alt="📺" />
+        </button>
+
+        <!-- Alexa / Asistente por voz -->
+        <button id="alexaBtn" title="Modo Alexa - Asistente por voz">
+            <img src="img/robot.png" alt="🤖" />
+        </button>
+
+        <!-- Ayuda -->
+        <div id="helpBtn">?</div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE JUEGOS
+    ============================================ -->
+    <div class="games-window" id="gamesWindow">
+        <div class="games-window-header">
+            <h3 class="games-window-title">Minijuegos CyberPet</h3>
+            <button class="close-btn" onclick="closeGamesWindow()">✖</button>
+        </div>
+
+        <div class="game-selector">
+            <button class="nav-btn" onclick="prevGame()">◀</button>
+            <div class="game-slider">
+                <button class="game-btn active" onclick="startGame('guess')">🔢 Adivina el Número</button>
+                <button class="game-btn" onclick="startGame('rps')">✊ Piedra, Papel o Tijera</button>
+                <button class="game-btn" onclick="startLetterHunt()">🔤 Caza de Letras</button>
+                <button class="game-btn" onclick="startMemoryGame()">🧠 Memoriza</button>
+                <button class="game-btn" onclick="startStoryGame()">📖 Ordena Historia</button>
+                <button class="game-btn" onclick="startSoundGame()">👂 Sonido Perdido</button>
+            </div>
+            <button class="nav-btn" onclick="nextGame()">▶</button>
+        </div>
+
+        <div class="game-container" id="gameContainer"></div>
+    </div>
+
+    <!-- ============================================
+    PANEL DE PERSONALIZACIÓN
+    ============================================ -->
+    <div class="custom-panel" id="customPanel">
+        <button class="close-btn" id="closePanel">✖</button>
+        <h4>Personalización</h4>
+
+        <!-- Temporadas Especiales -->
+        <div class="custom-section">
+            <h5>🎭 Temporadas Especiales</h5>
+            <div class="season-options">
+                <button class="season-btn" onclick="activateSeason('christmas')">🎄 Navidad</button>
+                <button class="season-btn" onclick="activateSeason('halloween')">🎃 Halloween</button>
+                <button class="season-btn" onclick="activateSeason('valentine')">💝 San Valentín</button>
+                <button class="season-btn" onclick="activateSeason('easter')">🐰 Pascua</button>
+                <button class="season-btn" onclick="activateSeason('summer')">☀️ Verano</button>
+                <button class="season-btn" onclick="deactivateAllSeasons()">🚫 Sin Temporada</button>
+            </div>
+        </div>
+
+        <!-- Decoración de Habitación -->
+        <div class="custom-section">
+            <h5>🏠 Decorar Habitación</h5>
+            <div class="decorations-grid">
+                <button class="decor-btn" data-item="window" data-img="img/decor/window.png">
+                    <img src="img/decor/window.png" alt="Ventana" class="decor-icon" />
+                    <span>Ventana</span>
+                </button>
+                <button class="decor-btn" data-item="lamp" data-img="img/decor/lamp.png">
+                    <img src="img/decor/lamp.png" alt="Lámpara" class="decor-icon" />
+                    <span>Lámpara</span>
+                </button>
+                <button class="decor-btn" data-item="plant" data-img="img/decor/plant.png">
+                    <img src="img/decor/plant.png" alt="Planta" class="decor-icon" />
+                    <span>Planta</span>
+                </button>
+                <button class="decor-btn" data-item="poster" data-img="img/decor/poster.png">
+                    <img src="img/decor/poster.png" alt="Póster" class="decor-icon" />
+                    <span>Póster</span>
+                </button>
+                <button class="decor-btn" data-item="rug" data-img="img/decor/rug.png">
+                    <img src="img/decor/rug.png" alt="Alfombra" class="decor-icon" />
+                    <span>Alfombra</span>
+                </button>
+                <button class="decor-btn" data-item="shelf" data-img="img/decor/shelf.png">
+                    <img src="img/decor/shelf.png" alt="Estante" class="decor-icon" />
+                    <span>Estante</span>
+                </button>
+                <button class="decor-btn" data-item="computer" data-img="img/decor/computer.png">
+                    <img src="img/decor/computer.png" alt="Computadora" class="decor-icon" />
+                    <span>Computadora</span>
+                </button>
+                <button class="decor-btn" data-item="bed" data-img="img/decor/bed.png">
+                    <img src="img/decor/bed.png" alt="Cama" class="decor-icon" />
+                    <span>Cama</span>
+                </button>
+                <button class="clear-decor" onclick="clearAllDecorations()">
+                    <span>🗑️ Eliminar Todo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Color Principal -->
+        <div class="custom-section">
+            <h5>Color Principal</h5>
+            <div class="color-options">
+                <div class="color-option" style="background:#0ff;" onclick="changeMainColor('#0ff')"></div>
+                <div class="color-option" style="background:#f0f;" onclick="changeMainColor('#f0f')"></div>
+                <div class="color-option" style="background:#0f0;" onclick="changeMainColor('#0f0')"></div>
+                <div class="color-option" style="background:#ff0;" onclick="changeMainColor('#ff0')"></div>
+                <div class="color-option" style="background:#f00;" onclick="changeMainColor('#f00')"></div>
+                <div class="color-option" style="background:#ff6600;" onclick="changeMainColor('#ff6600')"></div>
+                <button onclick="resetMainColor()" class="reset-btn" title="Restablecer">↺</button>
+            </div>
+        </div>
+
+        <!-- Color de Ojos -->
+        <div class="custom-section">
+            <h5>Color de Ojos</h5>
+            <div class="color-options">
+                <div class="color-option" style="background:#0ff;" onclick="changeEyesColor('#0ff')"></div>
+                <div class="color-option" style="background:#f0f;" onclick="changeEyesColor('#f0f')"></div>
+                <div class="color-option" style="background:#0f0;" onclick="changeEyesColor('#0f0')"></div>
+                <div class="color-option" style="background:#ff0;" onclick="changeEyesColor('#ff0')"></div>
+                <div class="color-option" style="background:#f00;" onclick="changeEyesColor('#f00')"></div>
+                <div class="color-option" style="background:#00f;" onclick="changeEyesColor('#00f')"></div>
+                <button onclick="resetEyesColor()" class="reset-btn" title="Restablecer">↺</button>
+            </div>
+        </div>
+
+        <!-- Color de Boca -->
+        <div class="custom-section">
+            <h5>Color de Boca</h5>
+            <div class="color-options">
+                <div class="color-option" style="background:#ff0000;" onclick="changeMouthColor('#ff0000')"></div>
+                <div class="color-option" style="background:#ff6600;" onclick="changeMouthColor('#ff6600')"></div>
+                <div class="color-option" style="background:#ff00ff;" onclick="changeMouthColor('#ff00ff')"></div>
+                <div class="color-option" style="background:#00ff00;" onclick="changeMouthColor('#00ff00')"></div>
+                <div class="color-option" style="background:#9900ff;" onclick="changeMouthColor('#9900ff')"></div>
+                <div class="color-option" style="background:#ffff00;" onclick="changeMouthColor('#ffff00')"></div>
+                <button onclick="resetMouthColor()" class="reset-btn" title="Restablecer">↺</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    PANEL DE BÚSQUEDA (CHAT + VOZ)
+    ============================================ -->
+    <div class="search-panel" id="searchPanel">
+        <div class="search-header">
+            <h3 class="search-title">Buscador CyberPet</h3>
+            <button class="search-close" id="searchClose" title="Cerrar">✖</button>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="bot-message">
+                Hola! Soy CyberPet, tu ayudante virtual
+                <p>🔎 Puedo ayudarte a buscar información segura sobre temas como animales, historia, ciencia y más.</p>
+                <p>✨ Escribe el nombre del tema que quieres conocer (por ejemplo: tortugas, planetas, dinosaurios).</p>
+            </div>
+        </div>
+        
+        <div class="autocomplete-container">
+            <div id="autocompleteList"></div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Escribe tu pregunta..." autocomplete="off" />
+            <button onclick="hideAutocomplete(); sendQuestion();" class="send-btn" title="Enviar pregunta">🚀</button>
+        </div>
+
+
+        <div class="voice-controls">
+            <button id="voiceCommandBtn" onclick="startVoiceCommand()" title="Comando de voz">🎤</button>
+            <button id="playBtn" class="voice-btn" title="Reproducir" disabled>▶️</button>
+            <button id="pauseBtn" class="voice-btn" title="Pausar" disabled>⏯️</button>
+            <button id="stopBtn" class="voice-btn" title="Detener" disabled>❌</button>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE AYUDA (MODAL)
+    ============================================ -->
+    <div id="helpModal">
+        <div class="help-box">
+            <button class="help-close">✖</button>
+            <h2>❓ Guía de Ayuda – CyberPet Ultra</h2>
+            <p>CyberPet Ultra fue diseñado para ayudar a niños en su aprendizaje, atención y desarrollo cognitivo mediante herramientas interactivas.</p>
+
+            <h3>🎮 Minijuegos Terapéuticos</h3>
+            <div class="help-section">
+                <h4>1. Caza de Letras (Dislexia)</h4>
+                <p><strong>Objetivo:</strong> Mejorar reconocimiento de letras similares (b/d, p/q).</p>
+                <p><strong>Beneficio:</strong> Refuerza memoria visual y orientación espacial.</p>
+
+                <h4>2. Memoriza la Secuencia (TDAH)</h4>
+                <p><strong>Objetivo:</strong> Entrenar memoria de trabajo y atención sostenida.</p>
+                <p><strong>Beneficio:</strong> Mejora concentración mediante patrones visuales y auditivos.</p>
+
+                <h4>3. Ordena la Historia (Autismo)</h4>
+                <p><strong>Objetivo:</strong> Comprender secuencias lógicas.</p>
+                <p><strong>Beneficio:</strong> Ayuda en estructuración temporal y habilidades narrativas.</p>
+
+                <h4>4. El Sonido Perdido (Procesamiento Auditivo)</h4>
+                <p><strong>Objetivo:</strong> Identificar sonidos omitidos.</p>
+                <p><strong>Beneficio:</strong> Fortalece conciencia fonológica.</p>
+            </div>
+
+            <h3>📻 Radio & TV – Comunicación y Relajación</h3>
+            <p>Las estaciones y videos ayudan a mejorar la regulación emocional, la comprensión auditiva y permiten un descanso sensorial.</p>
+
+            <h3>🖼️ Imágenes de ejemplo</h3>
+            <div class="help-images">
+                <img src="img/logos/Zorb FM.png" alt="Zorb FM" />
+                <img src="img/logos/Wikipedia.png" alt="Wikipedia" />
+                <img src="img/logos/utt.png" alt="UTT" />
+                <img src="img/selfie.png" alt="Selfie" />
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE TV ANTIGUA
+    ============================================ -->
+    <div class="tv-window" id="tvWindow">
+        <div class="tv-window-header">
+            <h3 class="tv-window-title">📺 CyberPet TV Antigua</h3>
+            <button class="close-btn" onclick="closeTVWindow()">✖</button>
+        </div>
+
+        <div class="tv-container">
+            <div class="tv-frame">
+                <div class="tv-screen" id="tvScreen">
+                    <div class="tv-overlay">
+                        <div class="scanlines"></div>
+                        <div class="flicker"></div>
+                        <div class="vignette"></div>
+                    </div>
+
+                    <div class="youtube-container" id="youtubeContainer">
+                        <div class="tv-off-message" id="tvOffMessage">
+                            <div class="tv-off-text">📺 CYBERPET TV</div>
+                            <div class="tv-channel">CANAL 1</div>
+                            <button class="tv-power-btn" onclick="turnOnTV()">⚡ ENCENDER</button>
+                        </div>
+                        <iframe id="youtubeIframe" width="100%" height="100%" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display:none;"></iframe>
+                    </div>
+
+                    <div class="tv-banner" id="tvBanner" style="display:none;">
+                        <span class="banner-text">🔴 TV EN LÍNEA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tv-controls-panel">
+                <div class="controls-row">
+                    <button class="tv-btn power-btn off" onclick="toggleTVPower()" title="Encender/Apagar TV">⏻</button>
+                    <button class="tv-btn" onclick="previousTVVideo()" title="Video Anterior">⏮</button>
+                    <button class="tv-btn tv-btn-large" onclick="playPauseTV()" title="Reproducir/Pausar">⏯</button>
+                    <button class="tv-btn" onclick="nextTVVideo()" title="Siguiente Video">⏭</button>
+                    <button class="tv-btn audio-btn" onclick="toggleTVAudio()" title="Silenciar/Activar Audio">🔈</button>
+                </div>
+
+                <div class="controls-row">
+                    <div class="channel-selector">
+                        <div class="channel-display">
+                            <span class="channel-number" id="currentChannelNumber">1</span>
+                            <span class="channel-name" id="currentChannelName">Dibujos</span>
+                        </div>
+                        <div class="channel-nav">
+                            <button class="channel-nav-btn" onclick="previousTVChannel()" title="Canal Anterior">◀</button>
+                            <button class="channel-nav-btn" onclick="nextTVChannel()" title="Siguiente Canal">▶</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE CALENDARIO
+    ============================================ -->
+    <div class="calendar-window" id="calendarWindow">
+        <div class="calendar-window-header">
+            <h3 class="calendar-window-title">Calendario CyberPet</h3>
+            <button class="close-btn" onclick="closeCalendarWindow()">✖</button>
+        </div>
+
+        <div class="calendar-container">
+            <div class="calendar-controls">
+                <button onclick="changeMonth(-1)" class="calendar-nav-btn">◀</button>
+                <h4 id="currentMonthYear">Cargando...</h4>
+                <button onclick="changeMonth(1)" class="calendar-nav-btn">▶</button>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+
+            <div class="events-section">
+                <h4>Eventos del Día</h4>
+                <div class="events-list" id="eventsList">
+                    <div class="no-events">No hay eventos para hoy</div>
+                </div>
+
+                <div class="add-event-form">
+                    <input type="text" id="newEventInput" placeholder="Nuevo evento..." />
+                    <input type="date" id="eventDateInput" />
+                    <button onclick="addEvent()" class="add-event-btn">➕ Agregar</button>
+                </div>
+            </div>
+
+            <div class="calendar-actions">
+                <button onclick="saveCalendarData()" class="save-calendar-btn">💾 Guardar Calendario</button>
+                <button onclick="clearAllEvents()" class="clear-calendar-btn">🗑️ Limpiar Todo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DEL TRADUCTOR
+    ============================================ -->
+    <div class="translator-window" id="translatorWindow">
+        <div class="translator-window-header">
+            <h3 class="translator-window-title">Traductor CyberPet</h3>
+            <button class="close-btn" onclick="closeTranslatorWindow()">✖</button>
+        </div>
+
+        <div class="translator-container">
+            <div class="language-selector">
+                <select id="sourceLanguage">
+                    <option value="es">Español</option>
+                    <option value="en">Inglés</option>
+                </select>
+                <button onclick="swapLanguages()" title="Intercambiar idiomas">⇄</button>
+                <select id="targetLanguage">
+                    <option value="en">Inglés</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+
+            <textarea id="sourceText" placeholder="Escribe texto aquí..."></textarea>
+            <button onclick="translateText()" class="translate-btn">Traducir</button>
+            <div id="translationResult" class="translation-result"></div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE NOTAS (ESTILO MICROSOFT WORD)
+    ============================================ -->
+<div class="notes-window" id="notesWindow">
+    <div class="notes-window-header">
+        <h3 class="notes-window-title">📝 Mis Tareas - Word</h3>
+        <button class="close-btn" onclick="closeNotesWindow()">✖</button>
+    </div>
+
+    <!-- BARRA DE HERRAMIENTAS ESTILO WORD -->
+    <div class="word-toolbar">
+        <!-- Grupo: Portapapeles -->
+        <div class="toolbar-group">
+            <button onclick="clearFormatting()" title="Limpiar formato" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12.65 3.69l-7.28 7.28c-.39.39-.39 1.02 0 1.41l5.69 5.69c.39.39 1.02.39 1.41 0l7.28-7.28c.39-.39.39-1.02 0-1.41l-5.69-5.69c-.39-.38-1.02-.38-1.41 0zM9.5 3.69L2.22 10.97c-.39.39-.39 1.02 0 1.41l5.69 5.69c.39.39 1.02.39 1.41 0l7.28-7.28c.39-.39.39-1.02 0-1.41l-5.69-5.69c-.39-.38-1.02-.38-1.41 0z"/></svg>
+                <span class="toolbar-label">Limpiar</span>
+            </button>
+            <button onclick="undoAction()" title="Deshacer" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+                <span class="toolbar-label">Deshacer</span>
+            </button>
+            <button onclick="redoAction()" title="Rehacer" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.97 7.22l2.37.78c1.05-3.19 4.06-5.5 7.6-5.5 1.96 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+                <span class="toolbar-label">Rehacer</span>
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Fuente -->
+        <div class="toolbar-group">
+            <select id="fontFamily" onchange="applyFontFamily()" class="toolbar-select" title="Fuente">
+                <option value="Arial">Arial</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Comic Sans MS">Comic Sans</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Impact">Impact</option>
+            </select>
+            
+            <select id="fontSize" onchange="applyFontSize()" class="toolbar-select" title="Tamaño">
+                <option value="8">8</option>
+                <option value="10">10</option>
+                <option value="12" selected>12</option>
+                <option value="14">14</option>
+                <option value="16">16</option>
+                <option value="18">18</option>
+                <option value="20">20</option>
+                <option value="24">24</option>
+                <option value="28">28</option>
+                <option value="36">36</option>
+                <option value="48">48</option>
+                <option value="72">72</option>
+            </select>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Formato de texto -->
+        <div class="toolbar-group">
+            <button id="boldBtn" onclick="toggleBold()" title="Negrita (Ctrl+B)" class="toolbar-btn format-btn">
+                <b>B</b>
+            </button>
+            <button id="italicBtn" onclick="toggleItalic()" title="Cursiva (Ctrl+I)" class="toolbar-btn format-btn">
+                <i>I</i>
+            </button>
+            <button id="underlineBtn" onclick="toggleUnderline()" title="Subrayado (Ctrl+U)" class="toolbar-btn format-btn">
+                <u>U</u>
+            </button>
+            <button id="strikeBtn" onclick="toggleStrike()" title="Tachado" class="toolbar-btn format-btn">
+                <s>S</s>
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <div class="toolbar-group">
+            <div class="color-picker-wrapper" id="textColorWrapper" title="Color del texto (clic para activar/desactivar)">
+                <input type="color" id="textColor" value="#000000" onchange="updateTextColorFromPicker(this.value)" class="color-picker-input">
+                <span class="color-picker-label" onclick="toggleTextColor()">A</span>
+            </div>
+            
+            <div class="color-picker-wrapper" title="Color de resaltado">
+                <input type="color" id="highlightColorPicker" value="#FFFF00" onchange="updateHighlightColor(this.value)" class="color-picker-input">
+                <span class="color-picker-label">🖍️</span>
+            </div>
+            
+            <button id="highlightBtn" onclick="toggleHighlight()" title="Resaltar" class="toolbar-btn format-btn highlight-toggle">
+                🖍️ Resaltar
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Alineación -->
+        <div class="toolbar-group">
+            <button onclick="setAlignment('left')" title="Alinear a la izquierda" class="toolbar-btn align-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 5h18v2H3V5zm0 4h14v2H3V9zm0 4h18v2H3v-2zm0 4h14v2H3v-2z"/></svg>
+            </button>
+            <button onclick="setAlignment('center')" title="Centrar" class="toolbar-btn align-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 5h18v2H3V5zm2 4h14v2H5V9zm-2 4h18v2H3v-2zm2 4h14v2H5v-2z"/></svg>
+            </button>
+            <button onclick="setAlignment('right')" title="Alinear a la derecha" class="toolbar-btn align-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 5h18v2H3V5zm4 4h14v2H7V9zm-4 4h18v2H3v-2zm4 4h14v2H7v-2z"/></svg>
+            </button>
+            <button onclick="setAlignment('justify')" title="Justificar" class="toolbar-btn align-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 5h18v2H3V5zm0 4h18v2H3V9zm0 4h18v2H3v-2zm0 4h18v2H3v-2z"/></svg>
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Listas -->
+        <div class="toolbar-group">
+            <button onclick="insertList('ul')" title="Lista con viñetas" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+                <span class="toolbar-label">•</span>
+            </button>
+            <button onclick="insertList('ol')" title="Lista numerada" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+                <span class="toolbar-label">1.</span>
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Insertar -->
+        <div class="toolbar-group">
+            <button onclick="insertTable()" title="Insertar tabla" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 4h16v16H4V4zm2 2v4h4V6H6zm6 0v4h4V6h-4zm-6 6v4h4v-4H6zm6 0v4h4v-4h-4z"/></svg>
+                <span class="toolbar-label">Tabla</span>
+            </button>
+            
+            <button id="imageUploadBtn" onclick="document.getElementById('imageFileInput').click()" title="Insertar imagen desde dispositivo" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                <span class="toolbar-label">Imagen</span>
+            </button>
+            
+            <input type="file" id="imageFileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+            
+            <button onclick="insertHR()" title="Línea horizontal" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 13H5v-2h14v2z"/></svg>
+                <span class="toolbar-label">Línea</span>
+            </button>
+        </div>
+
+        <!-- Separador -->
+        <div class="toolbar-separator"></div>
+
+        <!-- Grupo: Guardar -->
+        <div class="toolbar-group">
+            <button onclick="saveAsWord()" title="Guardar como Word" class="toolbar-btn save-word-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/></svg>
+                <span class="toolbar-label">Guardar</span>
+            </button>
+            <button onclick="printDocument()" title="Imprimir" class="toolbar-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                <span class="toolbar-label">Imprimir</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE LA HOJA (ESTILO WORD) -->
+    <div class="word-page-container">
+        <div class="word-page">
+            <!-- Regla superior -->
+            <div class="word-ruler">
+                <div class="ruler-marks">
+                    <span class="ruler-mark">0</span>
+                    <span class="ruler-mark">1</span>
+                    <span class="ruler-mark">2</span>
+                    <span class="ruler-mark">3</span>
+                    <span class="ruler-mark">4</span>
+                    <span class="ruler-mark">5</span>
+                    <span class="ruler-mark">6</span>
+                    <span class="ruler-mark">7</span>
+                    <span class="ruler-mark">8</span>
+                    <span class="ruler-mark">9</span>
+                    <span class="ruler-mark">10</span>
+                    <span class="ruler-mark">11</span>
+                    <span class="ruler-mark">12</span>
+                </div>
+            </div>
+
+            <!-- Contenido editable (hoja blanca) -->
+            <div id="notesContent" class="word-content" contenteditable="true">
+                <h1>📝 Mis Tareas</h1>
+                <p><strong>Bienvenido a tu editor estilo Word</strong></p>
+                <p>Puedes escribir aquí tus tareas, notas o lo que necesites.</p>
+                <ul>
+                    <li>Tarea 1: <span style="color: #2196F3;">Completar proyecto</span></li>
+                    <li>Tarea 2: <span style="color: #4CAF50;">Estudiar matemáticas</span></li>
+                    <li>Tarea 3: <span style="background-color: #FFFF00;">Leer libro</span></li>
+                </ul>
+                <p style="text-align: center; color: #666; font-size: 14px;">
+                    <i>¡Usa las herramientas para darle formato a tu texto!</i>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de estado -->
+    <div class="word-status-bar">
+        <span id="wordCount">Palabras: 0</span>
+        <span id="charCount">Caracteres: 0</span>
+        <span id="pageInfo">Página 1 de 1</span>
+        <span id="zoomInfo">100%</span>
+    </div>
+</div>
+
+    
+    <!-- ============================================
+    VENTANA DE CALCULADORA
+    ============================================ -->
+    <div class="calculator-window" id="calculatorWindow">
+        <div class="calculator-window-header">
+            <h3 class="calculator-window-title">Calculadora CyberPet</h3>
+            <button class="close-btn" onclick="closeCalculatorWindow()">✖</button>
+        </div>
+
+        <div class="calculator-display">
+            <div id="operationDisplay" class="operation-display"></div>
+            <div id="resultDisplay" class="result-display">0</div>
+        </div>
+
+        <div class="calculator-buttons">
+            <button onclick="appendToCalc('7')" class="calc-btn">7</button>
+            <button onclick="appendToCalc('8')" class="calc-btn">8</button>
+            <button onclick="appendToCalc('9')" class="calc-btn">9</button>
+            <button onclick="setOperator('+')" class="calc-btn operator">+</button>
+
+            <button onclick="appendToCalc('4')" class="calc-btn">4</button>
+            <button onclick="appendToCalc('5')" class="calc-btn">5</button>
+            <button onclick="appendToCalc('6')" class="calc-btn">6</button>
+            <button onclick="setOperator('-')" class="calc-btn operator">−</button>
+
+            <button onclick="appendToCalc('1')" class="calc-btn">1</button>
+            <button onclick="appendToCalc('2')" class="calc-btn">2</button>
+            <button onclick="appendToCalc('3')" class="calc-btn">3</button>
+            <button onclick="setOperator('*')" class="calc-btn operator">×</button>
+
+            <button onclick="appendToCalc('0')" class="calc-btn">0</button>
+            <button onclick="appendToCalc('.')" class="calc-btn">.</button>
+            <button onclick="calculate()" class="calc-btn equals">=</button>
+            <button onclick="setOperator('/')" class="calc-btn operator">÷</button>
+
+            <button onclick="clearCalc()" class="calc-btn clear">C</button>
+            <button onclick="backspace()" class="calc-btn clear">⌫</button>
+        </div>
+    </div>
+
+    <!-- ============================================
+    VENTANA DE COMIDA (SELECTOR DE ALIMENTOS)
+    ============================================ -->
+    <div class="food-window" id="foodWindow">
+        <div class="food-window-header">
+            <h3 class="food-window-title">Selecciona comida</h3>
+            <button class="close-btn" onclick="closeFoodWindow()">✖</button>
+        </div>
+        <div class="food-grid" id="foodGrid"></div>
+    </div>
+
+    <!-- ============================================
+    CURSOR DE COMIDA (DRAG & DROP)
+    ============================================ -->
+    <div class="food-cursor" id="foodCursor"></div>
+
+    <!-- ============================================
+    SCRIPTS PRINCIPALES
+    ============================================ -->
+    <script src="script.js" defer></script>
+    <script src="cerebro/responses.js" defer></script>
+    <script src="cerebro/primaria/espanol.js" defer></script>
+    <script src="cerebro/primaria/matematicas.js" defer></script>
+    <script src="cerebro/alexa-assistant.js" defer></script>
+</body>
+</html>
